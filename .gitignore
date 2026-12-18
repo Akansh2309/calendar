@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build outputs
+dist/
+dist-electron/
+release/
+out/
+native/macos/.build/
+native/macos/bin/
+
+# Local runtime & database files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+.env
+.env.local
+
+# OS & editor
+.DS_Store
+*.log
+npm-debug.log*
+coverage/
+playwright-report/
+test-results/

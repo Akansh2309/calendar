@@ -1,0 +1,77 @@
+{
+  "name": "eka-calendar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eka Calendar — Local-first macOS desktop calendar and personal productivity workspace",
+  "main": "dist-electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev:renderer": "vite --host 127.0.0.1 --port 5173",
+    "dev:electron": "tsup --watch",
+    "dev": "concurrently -k -n vite,main,app \"npm run dev:renderer\" \"npm run build:electron && wait-on http://127.0.0.1:5173 && ELECTRON_RENDERER_URL=http://127.0.0.1:5173 electron .\"",
+    "build:renderer": "vite build",
+    "build:electron": "tsup",
+    "build:macos-helper": "bash scripts/build-macos-helper.sh",
+    "build": "npm run build:renderer && npm run build:electron && npm run build:macos-helper",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package:mac": "npm run build && electron-builder --mac dir",
+    "package:release": "npm run build && electron-builder --mac dmg zip"
+  },
+  "dependencies": {
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^4.3.5",
+    "tsup": "^9.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "com.eka.calendar",
+    "productName": "Eka Calendar",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "native/macos/bin",
+        "to": "macos-helper",
+        "filter": ["**/*"]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "artifactName": "Eka-Calendar-${version}-${arch}.${ext}",
+      "target": [
+        "dir",
+        "dmg",
+        "zip"
+      ],
+      "extendInfo": {
+        "NSCalendarsUsageDescription": "Eka Calendar requests access to your macOS Calendars only when you explicitly connect or import them.",
+        "NSCalendarsFullAccessUsageDescription": "Eka Calendar requests access to your macOS Calendars only when you explicitly connect, read, or export events."
+      }
+    }
+  }
+}
